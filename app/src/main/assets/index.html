@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<title>Desk AI Buddy</title>
+<style>
+:root{
+  --bg:#080b12;--panel:rgba(255,255,255,.075);--panel2:rgba(255,255,255,.045);
+  --line:rgba(255,255,255,.10);--text:#f5f7fb;--muted:#9ba6b8;
+  --accent:#9be7ff;--accent2:#8b9cff;--good:#83e6bd;--danger:#ff8c9b;
+  --shadow:0 18px 55px rgba(0,0,0,.25);--radius:24px;
+}
+*{box-sizing:border-box}html{height:100%;background:var(--bg)}
+body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);
+background:radial-gradient(ellipse at 78% 0%,rgba(90,120,255,.17),transparent 36%),radial-gradient(ellipse at 4% 55%,rgba(67,204,221,.09),transparent 35%),var(--bg);
+-webkit-font-smoothing:antialiased;overflow-x:hidden}
+button,input,select{font:inherit}button{cursor:pointer;color:inherit}
+.app{max-width:1100px;margin:auto;min-height:100dvh;padding:env(safe-area-inset-top) 18px calc(92px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 22px}
+.brand{display:flex;align-items:center;gap:11px}.brandmark{width:38px;height:38px;border-radius:14px;background:linear-gradient(145deg,#c4f5ff,#819aff 65%,#b6a5ff);display:grid;place-items:center;color:#101725;font-weight:900;box-shadow:0 6px 24px #7fcfff35}
+.brandname{font-size:15px;font-weight:700;letter-spacing:.02em}.brandtag{font-size:10px;color:var(--muted);margin-top:2px;letter-spacing:.14em;text-transform:uppercase}
+.top-actions{display:flex;gap:9px}.iconbtn{border:1px solid var(--line);background:var(--panel);width:40px;height:40px;border-radius:14px;display:grid;place-items:center;color:#dbe6f5}
+.page{display:none;animation:fade .22s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.eyebrow{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.16em;font-weight:650}
+h1{font-size:clamp(29px,6vw,43px);letter-spacing:-.055em;line-height:1.05;margin:8px 0 8px;font-weight:650}
+.subtitle{color:var(--muted);font-size:14px;line-height:1.55;margin:0}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--radius)}
+.hero{padding:22px;position:relative;overflow:hidden;min-height:218px;display:flex;flex-direction:column;justify-content:space-between}
+.hero:after{content:"";position:absolute;width:250px;height:250px;right:-80px;top:-105px;border-radius:50%;background:radial-gradient(circle,#8bdfff25,transparent 68%);pointer-events:none}
+.date-line{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:12px}
+.clock{font-size:clamp(45px,11vw,76px);font-weight:300;letter-spacing:-.075em;line-height:1;margin:15px 0 7px;font-variant-numeric:tabular-nums}
+.greeting{font-size:14px;color:#dce7f6}.weather-pill{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:15px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:13px}
+.tile{padding:16px;min-height:118px;position:relative;overflow:hidden}
+.tile-head{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:12px}
+.tile-icon{font-size:19px}.tile-value{font-size:23px;font-weight:600;letter-spacing:-.04em;margin-top:17px}.tile-note{font-size:11px;color:var(--muted);margin-top:4px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:23px 2px 11px}
+.section-head h2{font-size:16px;margin:0;letter-spacing:-.02em}.textbtn{border:0;background:none;color:var(--accent);font-size:12px;padding:6px}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.quick{padding:13px 5px;text-align:center;border:1px solid var(--line);background:var(--panel2);border-radius:18px;font-size:11px;color:#dce6f3}
+.quick .qicon{font-size:20px;display:block;margin-bottom:7px}
+.music{padding:14px;display:flex;align-items:center;gap:13px}
+.album{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#8daaff,#b6eaff 55%,#d8b8ff);display:grid;place-items:center;color:#182237;font-size:22px}
+.music-info{min-width:0;flex:1}.music-title{font-size:13px;font-weight:650}.music-sub{font-size:11px;color:var(--muted);margin-top:4px}.play{border:0;border-radius:50%;width:40px;height:40px;background:#e7f6ff;color:#111a29;font-size:16px}
+.bottomnav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(8,11,18,.84);border-top:1px solid var(--line);backdrop-filter:blur(22px);display:flex;justify-content:center}
+.navinner{width:min(700px,100%);display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.navitem{border:0;background:none;color:#7e8a9d;font-size:10px;padding:7px 2px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.navitem span{font-size:19px}.navitem.active{color:var(--accent);background:rgba(155,231,255,.09)}
+.assistant-wrap{display:flex;flex-direction:column;align-items:center;text-align:center;padding:16px 0 8px}
+.orb{width:190px;height:190px;border-radius:50%;margin:20px auto 18px;position:relative;background:radial-gradient(circle at 36% 30%,#e6fdff 0,#9beaff 8%,#799cff 27%,#6658bd 48%,#17234c 69%,#0c1325 76%);box-shadow:0 0 35px #70d9ff45,0 0 95px #647bff30,inset -14px -18px 30px #070c20;animation:float 5s ease-in-out infinite}
+.orb:before,.orb:after{content:"";position:absolute;inset:-10px;border-radius:50%;border:1px solid #9be7ff35;transform:scaleY(.34) rotate(-17deg)}
+.orb:after{inset:-19px;transform:scaleY(.52) rotate(30deg);border-color:#a9b8ff28}
+@keyframes float{50%{transform:translateY(-7px);filter:saturate(1.15)}}
+.listening .orb{animation:pulse 1.7s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 55px #70d9ff9a,0 0 130px #647bff65,inset -14px -18px 30px #070c20}}
+.status{font-size:12px;color:var(--muted);margin-top:7px}.mic{border:0;width:64px;height:64px;border-radius:22px;background:linear-gradient(135deg,#d5f8ff,#9baeff);color:#111a29;font-size:24px;box-shadow:0 10px 30px #80cfff35;margin-top:20px}
+.assist-actions{display:flex;gap:9px;justify-content:center;margin-top:12px}.softbtn{padding:10px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-size:12px}
+.chatbox{margin-top:22px;padding:15px;text-align:left}.chatline{font-size:13px;line-height:1.5;color:#dfe8f5}.chatline small{display:block;color:var(--muted);font-size:10px;margin-bottom:5px}.chat-input{display:flex;gap:8px;margin-top:12px}.chat-input input{flex:1;min-width:0;border:1px solid var(--line);background:rgba(0,0,0,.18);color:var(--text);border-radius:13px;padding:12px;outline:none}
+.setting-group{margin-top:20px}.setting-group h3{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.13em;margin:0 0 9px 3px}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border-bottom:1px solid rgba(255,255,255,.055);font-size:13px}.setting-row:last-child{border:0}.setting-row small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.setting-row select,.setting-row input[type=text]{max-width:46%;background:#171e2b;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px}
+.switch{appearance:none;width:42px;height:24px;border-radius:20px;background:#374052;position:relative;outline:none;transition:.2s;flex:none}.switch:checked{background:#8bdff5}.switch:before{content:"";position:absolute;width:18px;height:18px;left:3px;top:3px;background:white;border-radius:50%;transition:.2s}.switch:checked:before{transform:translateX(18px);background:#172336}
+.feature-card{padding:16px;margin-top:12px}.feature-card h3{font-size:14px;margin:0 0 6px}.feature-card p{font-size:12px;color:var(--muted);line-height:1.5;margin:0}
+.light{--bg:#edf2f8;--panel:rgba(255,255,255,.72);--panel2:rgba(255,255,255,.5);--line:rgba(31,50,75,.12);--text:#172338;--muted:#68778d;--shadow:0 18px 55px rgba(45,65,90,.09);background:radial-gradient(ellipse at 78% 0%,rgba(90,120,255,.12),transparent 36%),#edf2f8}
+.light .bottomnav{background:rgba(237,242,248,.88)}.light .chat-input input{background:#fff;color:#172338}.light .setting-row select{background:#fff;color:#172338}
+@media(min-width:760px){.app{padding-left:30px;padding-right:30px}.dashboard-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:14px}.grid{margin-top:0}.hero{min-height:265px}.orb{width:220px;height:220px}}
+@media(max-width:370px){.app{padding-left:12px;padding-right:12px}.grid{gap:8px}.tile{padding:13px}.quick-grid{gap:6px}.quick{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <div class="brand"><div class="brandmark">D</div><div><div class="brandname">Desk AI Buddy</div><div class="brandtag">Personal smart display</div></div></div>
+ <div class="top-actions"><button class="iconbtn" id="themeTop" aria-label="Toggle theme">☼</button><button class="iconbtn" data-page="settings" aria-label="Settings">⚙</button></div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="dashboard-grid">
+  <div class="hero glass">
+   <div class="date-line"><span id="dateText">MONDAY, 29 NOVEMBER</span><span class="weather-pill">☀ <b>28°</b> <span>Clear</span></span></div>
+   <div><div class="clock" id="clock">09:41</div><div class="greeting" id="greeting">Good evening. Ready when you are.</div></div>
+   <div class="date-line"><span>YOUR SPACE · YOUR ASSISTANT</span><span>◉ Online</span></div>
+  </div>
+  <div class="grid">
+   <div class="tile glass"><div class="tile-head"><span>WEATHER</span><span class="tile-icon">☀</span></div><div class="tile-value">28° <span style="font-size:13px;color:var(--muted)">C</span></div><div class="tile-note">Clear skies · Kandy (demo)</div></div>
+   <div class="tile glass"><div class="tile-head"><span>DAY</span><span class="tile-icon">✧</span></div><div class="tile-value" id="dayName">Sunday</div><div class="tile-note">Make today count</div></div>
+  </div>
+ </div>
+ <div class="section-head"><h2>Quick actions</h2><button class="textbtn" data-page="assistant">Talk to Buddy ↗</button></div>
+ <div class="quick-grid">
+  <button class="quick" data-page="assistant"><span class="qicon">✧</span>Ask AI</button>
+  <button class="quick" id="timerBtn"><span class="qicon">◷</span>Timer</button>
+  <button class="quick" id="noteBtn"><span class="qicon">✎</span>Quick note</button>
+  <button class="quick" data-page="music"><span class="qicon">♫</span>Music</button>
+ </div>
+ <div class="section-head"><h2>Now playing</h2><button class="textbtn" data-page="music">Open player ↗</button></div>
+ <div class="music glass"><div class="album">♫</div><div class="music-info"><div class="music-title" id="trackTitle">A little focus, a little flow</div><div class="music-sub" id="trackSub">Desk AI Buddy · Demo player</div></div><button class="play" id="playHome">▶</button></div>
+ <div class="section-head"><h2>Your space</h2><button class="textbtn" data-page="homecontrol">View all ↗</button></div>
+ <div class="grid">
+  <div class="tile glass"><div class="tile-head"><span>LIGHTS</span><span>⌁</span></div><div class="tile-value" id="lightState">Off</div><div class="tile-note">Connect Home Assistant to control</div></div>
+  <div class="tile glass"><div class="tile-head"><span>ROOM</span><span>⌂</span></div><div class="tile-value">Comfort</div><div class="tile-note">Sensors not connected</div></div>
+ </div>
+</section>
+
+<section class="page" id="assistant">
+ <div class="eyebrow">Your personal assistant</div><h1>I'm listening.</h1><p class="subtitle">Ask a question, explore an idea, or just have a conversation.</p>
+ <div class="assistant-wrap" id="assistantWrap"><div class="orb"></div><div class="eyebrow">DESK AI BUDDY</div><div class="status" id="voiceStatus">Tap the microphone to begin</div><button class="mic" id="micBtn" aria-label="Start voice input">🎙</button><div class="assist-actions"><button class="softbtn" id="clearChat">Clear chat</button><button class="softbtn" data-page="settings">Voice settings</button></div></div>
+ <div class="chatbox glass"><div class="chatline" id="chatOutput"><small>WELCOME</small>Hi! I'm your Desk AI Buddy interface. Connect an AI service to enable real answers and voice conversations.</div><div class="chat-input"><input id="chatInput" placeholder="Type a message…" autocomplete="off"><button class="softbtn" id="sendBtn">Send</button></div></div>
+</section>
+
+<section class="page" id="music">
+ <div class="eyebrow">Listen & unwind</div><h1>Your music.</h1><p class="subtitle">A calm place for the soundtrack to your day.</p>
+ <div class="glass" style="padding:24px;text-align:center;margin-top:22px"><div class="album" style="width:150px;height:150px;border-radius:28px;margin:4px auto 20px;font-size:55px">♫</div><div class="eyebrow">DESK AI BUDDY MIX</div><h2 style="font-size:21px;margin:8px 0 4px" id="musicTitle">A little focus, a little flow</h2><p class="subtitle">Demo track · Connect Spotify to play your library</p><div style="display:flex;justify-content:center;gap:22px;align-items:center;margin-top:22px"><button class="softbtn" id="prevTrack">⏮</button><button class="play" id="mainPlay" style="width:54px;height:54px;font-size:20px">▶</button><button class="softbtn" id="nextTrack">⏭</button></div><div style="height:4px;border-radius:5px;background:var(--line);margin-top:22px"><div style="width:28%;height:100%;background:var(--accent);border-radius:5px"></div></div></div>
+ <div class="feature-card glass"><h3>Spotify connection</h3><p>This prototype does not stream music yet. Spotify playback requires an authorized Spotify integration and, for some playback methods, a Premium account.</p></div>
+</section>
+
+<section class="page" id="homecontrol">
+ <div class="eyebrow">Connected living</div><h1>Your home.</h1><p class="subtitle">Control your space from one quiet, simple screen.</p>
+ <div class="grid">
+  <div class="tile glass"><div class="tile-head"><span>LIGHTS</span><span>💡</span></div><div class="tile-value" id="lightValue">Off</div><div class="tile-note">Demo control</div><button class="softbtn" id="lightToggle" style="margin-top:12px">Toggle lights</button></div>
+  <div class="tile glass"><div class="tile-head"><span>FAN</span><span>〰</span></div><div class="tile-value" id="fanValue">Off</div><div class="tile-note">Demo control</div><button class="softbtn" id="fanToggle" style="margin-top:12px">Toggle fan</button></div>
+ </div>
+ <div class="feature-card glass"><h3>Home Assistant</h3><p>Real smart-home devices can be connected through Home Assistant. Add your server address and a secure token in a future integration; do not paste private tokens into this demo.</p></div>
+</section>
+
+<section class="page" id="settings">
+ <div class="eyebrow">Make it yours</div><h1>Settings.</h1><p class="subtitle">A few thoughtful controls for your smart display.</p>
+ <div class="setting-group"><h3>Appearance</h3><div class="glass">
+  <div class="setting-row"><div>Dark appearance<small>Use a softer low-light interface</small></div><input class="switch" type="checkbox" id="darkSwitch" checked></div>
+  <div class="setting-row"><div>Accent colour<small>Interface highlight</small></div><select id="accentSelect"><option value="#9be7ff">Glacier blue</option><option value="#b8a5ff">Soft violet</option><option value="#9be6bd">Sage green</option><option value="#ffc99b">Warm sand</option></select></div>
+  <div class="setting-row"><div>24-hour clock<small>Change the clock format</small></div><input class="switch" type="checkbox" id="formatSwitch"></div>
+ </div></div>
+ <div class="setting-group"><h3>Assistant</h3><div class="glass">
+  <div class="setting-row"><div>Assistant name<small>Displayed name</small></div><input type="text" id="nameInput" value="Buddy" maxlength="18"></div>
+  <div class="setting-row"><div>Language<small>Preferred conversation language</small></div><select><option>English</option><option>Sinhala</option><option>Tamil</option><option>Auto detect</option></select></div>
+  <div class="setting-row"><div>Voice responses<small>Browser speech demo</small></div><input class="switch" type="checkbox" id="speechSwitch" checked></div>
+ </div></div>
+ <div class="setting-group"><h3>Device & privacy</h3><div class="glass">
+  <div class="setting-row"><div>Wake word<small>Requires a native background service</small></div><input class="switch" type="checkbox" disabled></div>
+  <div class="setting-row"><div>Keep screen awake<small>Configure in Android kiosk settings</small></div><input class="switch" type="checkbox" id="awakeSwitch"></div>
+  <div class="setting-row"><div>Microphone privacy<small>Voice capture starts only when tapped</small></div><span style="color:var(--good);font-size:11px">Tap to talk</span></div>
+ </div></div>
+ <div class="feature-card glass"><h3>About this build</h3><p>Desk AI Buddy UI · Concept prototype 1.0<br>Designed for a compact Android smart display. AI, weather, Spotify and smart-home services need separate secure integrations.</p></div>
+</section>
+</main>
+</div>
+<nav class="bottomnav"><div class="navinner">
+ <button class="navitem active" data-page="home"><span>⌂</span>Home</button>
+ <button class="navitem" data-page="assistant"><span>✧</span>Assistant</button>
+ <button class="navitem" data-page="music"><span>♫</span>Music</button>
+ <button class="navitem" data-page="homecontrol"><span>⌁</span>Home</button>
+ <button class="navitem" data-page="settings"><span>⚙</span>Settings</button>
+</div></nav>
+<script>
+const pages=[...document.querySelectorAll('.page')], nav=[...document.querySelectorAll('.navitem')];
+function showPage(id){pages.forEach(p=>p.classList.toggle('active',p.id===id));nav.forEach(n=>n.classList.toggle('active',n.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function tick(){const d=new Date(),fmt=document.getElementById('formatSwitch')?.checked;document.getElementById('clock').textContent=d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hour12:!fmt});document.getElementById('dateText').textContent=d.toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'}).toUpperCase();document.getElementById('dayName').textContent=d.toLocaleDateString([], {weekday:'long'});document.getElementById('greeting').textContent=(d.getHours()<12?'Good morning':d.getHours()<17?'Good afternoon':'Good evening')+'. Ready when you are.'}
+tick();setInterval(tick,1000);
+const root=document.documentElement;
+function setTheme(dark){document.body.classList.toggle('light',!dark);document.getElementById('darkSwitch').checked=dark}
+document.getElementById('themeTop').onclick=()=>setTheme(document.body.classList.contains('light'));
+document.getElementById('darkSwitch').onchange=e=>setTheme(e.target.checked);
+document.getElementById('accentSelect').onchange=e=>root.style.setProperty('--accent',e.target.value);
+document.getElementById('formatSwitch').onchange=tick;
+document.getElementById('nameInput').oninput=e=>{document.querySelector('.brandname').textContent='Desk AI '+(e.target.value.trim()||'Buddy')};
+let track=0,playing=false;const tracks=['A little focus, a little flow','Quiet moments','Night sky thoughts'];
+function setTrack(){document.getElementById('trackTitle').textContent=tracks[track];document.getElementById('musicTitle').textContent=tracks[track]}
+function togglePlay(){playing=!playing;document.getElementById('mainPlay').textContent=playing?'Ⅱ':'▶';document.getElementById('playHome').textContent=playing?'Ⅱ':'▶'}
+document.getElementById('mainPlay').onclick=togglePlay;document.getElementById('playHome').onclick=togglePlay;
+document.getElementById('nextTrack').onclick=()=>{track=(track+1)%tracks.length;setTrack()};document.getElementById('prevTrack').onclick=()=>{track=(track+tracks.length-1)%tracks.length;setTrack()};
+let lights=false,fan=false;document.getElementById('lightToggle').onclick=()=>{lights=!lights;document.getElementById('lightValue').textContent=lights?'On':'Off';document.getElementById('lightState').textContent=lights?'On':'Off'};document.getElementById('fanToggle').onclick=()=>{fan=!fan;document.getElementById('fanValue').textContent=fan?'On':'Off'};
+document.getElementById('timerBtn').onclick=()=>{let m=prompt('Timer length in minutes?','5');if(m&&Number(m)>0){alert('Timer started for '+m+' minutes. Keep this page open.');setTimeout(()=>alert('Your timer is complete.'),Number(m)*60000)}};
+document.getElementById('noteBtn').onclick=()=>{let n=prompt('Write a quick note:');if(n)document.getElementById('chatOutput').innerHTML='<small>YOUR NOTE</small>'+escapeHtml(n);showPage('assistant')};
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function send(){let input=document.getElementById('chatInput'),v=input.value.trim();if(!v)return;document.getElementById('chatOutput').innerHTML='<small>YOU</small>'+escapeHtml(v)+'<br><br><small>DESK AI BUDDY</small>This is the interface preview. Connect a Gemini API backend to enable live AI answers.';input.value='';if(document.getElementById('speechSwitch').checked&&'speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('This is the interface preview. Connect an AI service to enable live answers.'))}}
+document.getElementById('sendBtn').onclick=send;document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+document.getElementById('clearChat').onclick=()=>document.getElementById('chatOutput').innerHTML='<small>WELCOME</small>Chat cleared. What would you like to explore?';
+let recognition=null,listening=false;
+document.getElementById('micBtn').onclick=()=>{const status=document.getElementById('voiceStatus'),wrap=document.getElementById('assistantWrap');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){status.textContent='Voice input is not supported in this browser. Try Chrome.';return}if(listening){recognition.stop();return}recognition=new SR();recognition.lang='en-US';recognition.interimResults=false;recognition.onstart=()=>{listening=true;wrap.classList.add('listening');status.textContent='Listening…'};recognition.onend=()=>{listening=false;wrap.classList.remove('listening');status.textContent='Tap the microphone to begin'};recognition.onerror=()=>{status.textContent='Microphone unavailable. Check browser permission.'};recognition.onresult=e=>{document.getElementById('chatInput').value=e.results[0][0].transcript;send()};recognition.start()};
+</script>
+</body></html>
